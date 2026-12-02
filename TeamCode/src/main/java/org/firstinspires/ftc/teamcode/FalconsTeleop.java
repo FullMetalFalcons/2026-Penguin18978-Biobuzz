@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -10,15 +12,23 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp
 public class FalconsTeleop extends OpMode {
+    //declares variables
+    Follower follower;
+    Pose robotPose;
+    boolean isBlueTeam;
     //Initialize motors, servos, sensors, imus, etc.
-    DcMotorEx motorLF, motorRF, motorLB, motorRB;
+    DcMotorEx motorLF, motorRF, motorLB, motorRB, motorIntake, motorElevator, motorFlywheel;
     // TODO: Uncomment the following line if you are using servos
     //Servo claw;
-
+    Servo servoR, servoL;
     // The following code will run as soon as "INIT" is pressed on the Driver Station
 
     @Override
     public void init() {
+        // Creates the follower from the motors/servos/sensors in the Control Hub
+        follower = Constants.create(hardwareMap);
+        follower.setPose(new Pose(20, 20, 90));
+        boolean isBlueTeam = false;
         // Set up drive motors
         // The names for each motor are taken from the driveConstants in the Constants file
         // TODO: Update "Constants" with the names of your drive motors from the driver station configuration file
@@ -26,9 +36,13 @@ public class FalconsTeleop extends OpMode {
         motorLB = (DcMotorEx) hardwareMap.dcMotor.get( "leftBack" );
         motorRF = (DcMotorEx) hardwareMap.dcMotor.get( "rightFront" );
         motorRB = (DcMotorEx) hardwareMap.dcMotor.get( "rightBack" );
-
+        motorIntake = (DcMotorEx) hardwareMap.dcMotor.get ("intake");
+        motorElevator = (DcMotorEx) hardwareMap.dcMotor.get ("elevate");
+        motorFlywheel = (DcMotorEx) hardwareMap.dcMotor.get ("flywheel");
         // Use the following line as a template for defining new servos
         //claw = (Servo) hardwareMap.servo.get("claw");
+        servoR = (Servo) hardwareMap.servo.get("rightServo");
+        servoL = (Servo) hardwareMap.servo.get("leftServo");
 
         // Reverse certain drive motors so that positive power to all motors makes the robot move forwards
         // TODO: Update "Constants" with the proper directions of your drive motors
@@ -42,12 +56,18 @@ public class FalconsTeleop extends OpMode {
         motorLB.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         motorRF.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         motorRB.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        motorIntake.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        motorElevator.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        motorFlywheel.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
 
         // This makes the wheels tense up and stay in position when it is not moving, opposite is FLOAT
         motorLF.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         motorLB.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         motorRF.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         motorRB.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        motorIntake.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        motorElevator.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        motorFlywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
         // This lets you look at encoder values while the OpMode is active
         // If you have a STOP_AND_RESET_ENCODER, make sure to put this below it
@@ -55,6 +75,10 @@ public class FalconsTeleop extends OpMode {
         motorLB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         motorRF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         motorRB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        motorIntake.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        motorElevator.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        motorFlywheel.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+
 
     }
 
@@ -78,6 +102,7 @@ public class FalconsTeleop extends OpMode {
         double powerLB = -powerX + powerY - powerAng;
         double powerRF = -powerX + powerY + powerAng;
         double powerRB = powerX + powerY + powerAng;
+        double trevis = gamepad2.right_trigger;
 
         // Determine the greatest wheel power and set it to max
         double max = Math.max(1.0, Math.abs(powerLF));
@@ -95,6 +120,13 @@ public class FalconsTeleop extends OpMode {
         motorLB.setPower(powerLB);
         motorRF.setPower(powerRF);
         motorRB.setPower(powerRB);
+        motorIntake.setPower(1.0);
+        motorElevator.setPower(1.0);
+        motorFlywheel.setPower(trevis);
+
+        //sets positions for the servos
+        servoR.setPosition(1.0);
+        servoL.setPosition(1.0);
 
 
 
@@ -103,16 +135,24 @@ public class FalconsTeleop extends OpMode {
         //   Useful for toggle systems and as a replacement for the old (button && !lastButton) approach
 
         //if (gamepad1.rightBumperWasPressed()) { /* CODE */ }
-
-
+        // Change Team
+        if (gamepad1.backWasPressed()) {
+            isBlueTeam = !isBlueTeam;
+        }
 
         // If you want to print information to the Driver Station, use telemetry
+        //telemetry
+        telemetry.addData("Robot X", follower.pose.x());
+        telemetry.addData("Robot Y", follower.pose.y());
         // addData() lets you give a string which is automatically followed by a ":" when printed
         //     the variable that you list after the comma will be displayed next to the label
         // update() only needs to be run once and will "push" all of the added data
 
         //telemetry.addData("Label", "Information");
-        //telemetry.update();
+        //update methods
+        robotPose = follower.pose();
+        follower.update();
+        telemetry.update();
 
 
     }
