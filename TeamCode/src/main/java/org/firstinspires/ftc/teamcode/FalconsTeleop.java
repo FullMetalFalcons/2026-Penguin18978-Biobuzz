@@ -102,7 +102,7 @@ public class FalconsTeleop extends OpMode {
         double powerLB = -powerX + powerY - powerAng;
         double powerRF = -powerX + powerY + powerAng;
         double powerRB = powerX + powerY + powerAng;
-        double trevis = gamepad2.right_trigger;
+        double trevis = 0.0;
 
         // Determine the greatest wheel power and set it to max
         double max = Math.max(1.0, Math.abs(powerLF));
@@ -120,13 +120,29 @@ public class FalconsTeleop extends OpMode {
         motorLB.setPower(powerLB);
         motorRF.setPower(powerRF);
         motorRB.setPower(powerRB);
-        motorIntake.setPower(1.0);
-        motorElevator.setPower(1.0);
+        motorIntake.setPower(0.0);
+        motorElevator.setPower(0.0);
+        if(gamepad2.right_trigger >= 0.2){
+            trevis = gamepad2.right_trigger;
+        }
         motorFlywheel.setPower(trevis);
 
         //sets positions for the servos
         servoR.setPosition(1.0);
         servoL.setPosition(1.0);
+
+        //maps controls
+        if(gamepad2.right_bumper){
+            motorIntake.setPower(1.0);
+            motorElevator.setPower(1.0);
+        } else {
+            motorIntake.setPower(0.0);
+            motorElevator.setPower(0.0);
+        }
+
+        if(gamepad2.aWasPressed())
+
+
 
 
 
