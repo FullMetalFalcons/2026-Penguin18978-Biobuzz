@@ -142,8 +142,8 @@ public class FalconsTeleop extends OpMode {
 
         // If you want to print information to the Driver Station, use telemetry
         //telemetry
-        telemetry.addData("Robot X", follower.pose.x());
-        telemetry.addData("Robot Y", follower.pose.y());
+        telemetry.addData("Robot X", follower.pose().x());
+        telemetry.addData("Robot Y", follower.pose().y());
         // addData() lets you give a string which is automatically followed by a ":" when printed
         //     the variable that you list after the comma will be displayed next to the label
         // update() only needs to be run once and will "push" all of the added data
