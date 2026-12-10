@@ -37,7 +37,6 @@ public class FalconsTeleop extends OpMode {
         motorRF = (DcMotorEx) hardwareMap.dcMotor.get( "rightFront" );
         motorRB = (DcMotorEx) hardwareMap.dcMotor.get( "rightBack" );
         motorIntake = (DcMotorEx) hardwareMap.dcMotor.get ("intake");
-        motorElevator = (DcMotorEx) hardwareMap.dcMotor.get ("elevate");
         motorFlywheel = (DcMotorEx) hardwareMap.dcMotor.get ("flywheel");
         // Use the following line as a template for defining new servos
         //claw = (Servo) hardwareMap.servo.get("claw");
@@ -57,7 +56,6 @@ public class FalconsTeleop extends OpMode {
         motorRF.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         motorRB.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         motorIntake.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        motorElevator.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         motorFlywheel.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
 
         // This makes the wheels tense up and stay in position when it is not moving, opposite is FLOAT
@@ -66,7 +64,6 @@ public class FalconsTeleop extends OpMode {
         motorRF.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         motorRB.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         motorIntake.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-        motorElevator.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         motorFlywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
         // This lets you look at encoder values while the OpMode is active
@@ -76,7 +73,6 @@ public class FalconsTeleop extends OpMode {
         motorRF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         motorRB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         motorIntake.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        motorElevator.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         motorFlywheel.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
 
 
@@ -121,7 +117,6 @@ public class FalconsTeleop extends OpMode {
         motorRF.setPower(powerRF);
         motorRB.setPower(powerRB);
         motorIntake.setPower(0.0);
-        motorElevator.setPower(0.0);
         if(gamepad2.right_trigger >= 0.2){
             trevis = gamepad2.right_trigger;
         }
@@ -134,14 +129,9 @@ public class FalconsTeleop extends OpMode {
         //maps controls
         if(gamepad2.right_bumper){
             motorIntake.setPower(1.0);
-            motorElevator.setPower(1.0);
         } else {
             motorIntake.setPower(0.0);
-            motorElevator.setPower(0.0);
         }
-
-        if(gamepad2.aWasPressed())
-
 
 
 
