@@ -81,7 +81,9 @@ public class FalconsTeleop extends OpMode {
 
 
     }
-
+    //makes toggle variables
+    boolean elevatorPressed = false;
+    boolean intakePressed = false;
     // This code runs repeatedly until the Stop button is pressed on the Driver Station
     // Replaces the old  while(OpModeIsActive())  loop
     @Override
@@ -132,15 +134,20 @@ public class FalconsTeleop extends OpMode {
         servoL.setPosition(1.0);
 
         //maps controls
-        if(gamepad2.right_bumper){
+        if(gamepad2.right_bumper && !intakePressed){
             motorIntake.setPower(1.0);
-            motorElevator.setPower(1.0);
-        } else {
+        } else if (gamepad2.right_bumper && intakePressed) {
             motorIntake.setPower(0.0);
-            motorElevator.setPower(0.0);
         }
 
-        if(gamepad2.aWasPressed())
+        if(gamepad2.aWasPressed() && !elevatorPressed){
+            motorElevator.setPower(1.0);
+            elevatorPressed = true;
+        } else if (gamepad2.aWasPressed() && elevatorPressed)
+        {
+            motorElevator.setPower(0.0);
+            elevatorPressed = false;
+        }
 
 
 
