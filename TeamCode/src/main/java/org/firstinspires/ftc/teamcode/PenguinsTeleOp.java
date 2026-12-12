@@ -19,9 +19,10 @@ public class PenguinsTeleOp extends OpMode {
     Follower follower;
     Pose robotPose;
     boolean isBlueTeam;
-    double trevis;
     static boolean flywheelPressed = false;
     static boolean intakePressed = false;
+    static boolean isIntakeBackwards = false;
+    static boolean isFlywheelBackwards = false;
     DcMotorEx motorIntake, motorElevator, motorFlywheel;
     @Override
     public void init() {
@@ -29,26 +30,26 @@ public class PenguinsTeleOp extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(new Pose(20, 20, 90));
         isBlueTeam = false;
-        trevis = 0.0;
-        motorIntake = (DcMotorEx) hardwareMap.dcMotor.get ("intake");
-        motorElevator = (DcMotorEx) hardwareMap.dcMotor.get ("elevate");
-        motorFlywheel = (DcMotorEx) hardwareMap.dcMotor.get ("flywheel");
 
-        motorIntake.setDirection( DcMotorSimple.Direction.FORWARD );
-        motorElevator.setDirection( DcMotorSimple.Direction.FORWARD );
-        motorFlywheel.setDirection( DcMotorSimple.Direction.FORWARD );
-
+        motorIntake = (DcMotorEx) hardwareMap.dcMotor.get("intake");
+        motorIntake.setDirection(DcMotorSimple.Direction.FORWARD);
         motorIntake.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-        motorElevator.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-        motorFlywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-
+        motorIntake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motorIntake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        motorElevator = (DcMotorEx) hardwareMap.dcMotor.get("elevate");
+        motorElevator.setDirection(DcMotorSimple.Direction.FORWARD);
+        motorElevator.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        motorElevator.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motorElevator.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        motorFlywheel = (DcMotorEx) hardwareMap.dcMotor.get("flywheel");
+        motorFlywheel.setDirection(DcMotorSimple.Direction.FORWARD);
+        motorFlywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        motorFlywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motorFlywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        motorIntake.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        motorElevator.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        motorFlywheel.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+
 
 
     }
@@ -58,43 +59,44 @@ public class PenguinsTeleOp extends OpMode {
         // Drive Code
         follower.manual(
                 -gamepad1.left_stick_y, // Forward / Backwards
-                gamepad1.left_stick_x, // Lateral Movement
-                gamepad1.right_stick_x // Turn
+                -gamepad1.left_stick_x, // Lateral Movement
+                -gamepad1.right_stick_x // Turn
         );
 
-        // Change Team
-        if (gamepad1.backWasPressed()) {
-            isBlueTeam = !isBlueTeam;
-        }
-
-        motorIntake.setPower(0.0);
-        motorElevator.setPower(0.0);
-
         //maps controls
-        if (gamepad2.right_bumper) {
+        if (gamepad1.right_bumper || gamepad2.right_bumper) {
             intakePressed = true;
+            isIntakeBackwards = false;
+        }
+        else if (gamepad1.left_bumper || gamepad2.left_bumper) {
+            isIntakeBackwards = true;
+            intakePressed = false;
         }
         else {
             intakePressed = false;
+            isIntakeBackwards = false;
         }
 
-        if(gamepad2.right_trigger >= 0.2){
+        if (gamepad1.right_trigger >= 0.2 || gamepad2.right_trigger >= 0.2){
             flywheelPressed = true;
+            isFlywheelBackwards = false;
+        }
+        else if (gamepad1.left_trigger >= 0.2 || gamepad2.right_trigger >= 0.2) {
+            isFlywheelBackwards = true;
+            flywheelPressed = false;
         }
         else {
             flywheelPressed = false;
+            isFlywheelBackwards = false;
         }
 
-        if(flywheelPressed) {
-            trevis = gamepad2.right_trigger;
-            motorFlywheel.setPower(trevis);
-        }
-        else {
-            motorFlywheel.setPower(0.0);
-        }
 
         // UPDATE
         if (intakePressed) {
+            motorIntake.setPower(-1.0);
+            motorElevator.setPower(-1.0);
+        }
+        else if (isIntakeBackwards) {
             motorIntake.setPower(1.0);
             motorElevator.setPower(1.0);
         }
@@ -103,9 +105,21 @@ public class PenguinsTeleOp extends OpMode {
             motorIntake.setPower(0.0);
         }
 
+        if (flywheelPressed) {
+            motorFlywheel.setPower(1.0);
+        }
+        else if (isFlywheelBackwards) {
+            motorFlywheel.setPower(-0.3);
+        }
+        else {
+            motorFlywheel.setPower(0.0);
+        }
+
 
         telemetry.addData("Robot X", follower.pose().x());
         telemetry.addData("Robot Y", follower.pose().y());
+        telemetry.addData("skiba", flywheelPressed);
+        telemetry.addData("max", intakePressed);
 
         // Update the pose object and have the follower update
         robotPose = follower.pose();
