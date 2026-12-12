@@ -10,6 +10,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDCoefficients;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -20,6 +22,8 @@ public class PenguinsTeleOp extends OpMode {
     Pose robotPose;
     boolean isBlueTeam;
     static boolean flywheelPressed = false;
+
+    static double targetVelocity;
     static boolean intakePressed = false;
     static boolean isIntakeBackwards = false;
     static boolean isFlywheelBackwards = false;
@@ -49,8 +53,10 @@ public class PenguinsTeleOp extends OpMode {
         motorFlywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motorFlywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
+        motorFlywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(19.5, 0.0, 0.0, 13.5));
 
-
+        targetVelocity = 2150;
 
     }
 
@@ -62,6 +68,9 @@ public class PenguinsTeleOp extends OpMode {
                 -gamepad1.left_stick_x, // Lateral Movement
                 -gamepad1.right_stick_x // Turn
         );
+
+        motorFlywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(19.5, 0.0, 0.0, 13.5));
 
         //maps controls
         if (gamepad1.right_bumper || gamepad2.right_bumper) {
@@ -90,6 +99,10 @@ public class PenguinsTeleOp extends OpMode {
             isFlywheelBackwards = false;
         }
 
+        if (gamepad2.dpadUpWasPressed()) targetVelocity += 50;
+        if (gamepad2.dpadDownWasPressed()) targetVelocity -= 50;
+
+
 
         // UPDATE
         if (intakePressed) {
@@ -100,19 +113,25 @@ public class PenguinsTeleOp extends OpMode {
             motorIntake.setPower(1.0);
             motorElevator.setPower(1.0);
         }
-        else {
+        else if (!flywheelPressed) {
             motorElevator.setPower(0.0);
             motorIntake.setPower(0.0);
         }
 
         if (flywheelPressed) {
-            motorFlywheel.setPower(1.0);
+            motorFlywheel.setVelocity(targetVelocity);
+            if (motorFlywheel.getVelocity() >= targetVelocity - 10) {
+                motorIntake.setPower(-1.0);
+                motorElevator.setPower(-1.0);
+            }
         }
         else if (isFlywheelBackwards) {
             motorFlywheel.setPower(-0.3);
+            motorElevator.setPower(-0.3);
         }
         else {
             motorFlywheel.setPower(0.0);
+
         }
 
 
@@ -120,6 +139,8 @@ public class PenguinsTeleOp extends OpMode {
         telemetry.addData("Robot Y", follower.pose().y());
         telemetry.addData("skiba", flywheelPressed);
         telemetry.addData("max", intakePressed);
+        telemetry.addData("munster", targetVelocity);
+        telemetry.addData("Velocity", motorFlywheel.getVelocity());
 
         // Update the pose object and have the follower update
         robotPose = follower.pose();
