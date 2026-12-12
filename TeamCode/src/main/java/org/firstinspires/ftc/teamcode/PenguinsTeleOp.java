@@ -20,7 +20,7 @@ public class PenguinsTeleOp extends OpMode {
     Pose robotPose;
     boolean isBlueTeam;
     double trevis;
-    static boolean elevatorPressed = false;
+    static boolean flywheelPressed = false;
     static boolean intakePressed = false;
     DcMotorEx motorIntake, motorElevator, motorFlywheel;
     @Override
@@ -69,25 +69,38 @@ public class PenguinsTeleOp extends OpMode {
 
         motorIntake.setPower(0.0);
         motorElevator.setPower(0.0);
-        if(gamepad2.right_trigger >= 0.2){
-            trevis = gamepad2.right_trigger;
-        }
-        motorFlywheel.setPower(trevis);
 
         //maps controls
-        if(gamepad2.right_bumper && !intakePressed){
-            motorIntake.setPower(1.0);
-        } else if (gamepad2.right_bumper && intakePressed) {
-            motorIntake.setPower(0.0);
+        if (gamepad2.right_bumper) {
+            intakePressed = true;
+        }
+        else {
+            intakePressed = false;
         }
 
-        if(gamepad2.aWasPressed() && !elevatorPressed){
+        if(gamepad2.right_trigger >= 0.2){
+            flywheelPressed = true;
+        }
+        else {
+            flywheelPressed = false;
+        }
+
+        if(flywheelPressed) {
+            trevis = gamepad2.right_trigger;
+            motorFlywheel.setPower(trevis);
+        }
+        else {
+            motorFlywheel.setPower(0.0);
+        }
+
+        // UPDATE
+        if (intakePressed) {
+            motorIntake.setPower(1.0);
             motorElevator.setPower(1.0);
-            elevatorPressed = true;
-        } else if (gamepad2.aWasPressed() && elevatorPressed)
-        {
+        }
+        else {
             motorElevator.setPower(0.0);
-            elevatorPressed = false;
+            motorIntake.setPower(0.0);
         }
 
 
