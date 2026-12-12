@@ -38,7 +38,7 @@ public class PenguinsTeleOp extends OpMode {
         motorIntake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         motorElevator = (DcMotorEx) hardwareMap.dcMotor.get("elevate");
-        motorElevator.setDirection(DcMotorSimple.Direction.FORWARD);
+        motorElevator.setDirection(DcMotorSimple.Direction.REVERSE);
         motorElevator.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         motorElevator.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motorElevator.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
