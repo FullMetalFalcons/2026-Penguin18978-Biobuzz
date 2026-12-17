@@ -56,7 +56,7 @@ public class PenguinsTeleOp extends OpMode {
         motorFlywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(19.5, 0.0, 0.0, 13.5));
 
-        targetVelocity = 2150;
+        targetVelocity = 2275;
 
     }
 
@@ -90,7 +90,7 @@ public class PenguinsTeleOp extends OpMode {
             flywheelPressed = true;
             isFlywheelBackwards = false;
         }
-        else if (gamepad1.left_trigger >= 0.2 || gamepad2.right_trigger >= 0.2) {
+        else if (gamepad1.left_trigger >= 0.2 || gamepad2.left_trigger >= 0.2) {
             isFlywheelBackwards = true;
             flywheelPressed = false;
         }
@@ -126,8 +126,9 @@ public class PenguinsTeleOp extends OpMode {
             }
         }
         else if (isFlywheelBackwards) {
-            motorFlywheel.setPower(-0.3);
-            motorElevator.setPower(-0.3);
+            motorFlywheel.setPower(-0.8);
+            motorIntake.setPower(-0.5);
+            motorElevator.setPower(0.5);
         }
         else {
             motorFlywheel.setPower(0.0);
