@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -19,8 +20,12 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @TeleOp(name="TeleOp")
 public class PenguinsTeleOp extends OpMode {
     Follower follower;
+
+    ElapsedTime timer;
     Pose robotPose;
     boolean isBlueTeam;
+
+    int launcherState = 1;
     static boolean flywheelPressed = false;
 
     static double targetVelocity;
@@ -36,13 +41,13 @@ public class PenguinsTeleOp extends OpMode {
         isBlueTeam = false;
 
         motorIntake = (DcMotorEx) hardwareMap.dcMotor.get("intake");
-        motorIntake.setDirection(DcMotorSimple.Direction.FORWARD);
+        motorIntake.setDirection(DcMotorSimple.Direction.REVERSE);
         motorIntake.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         motorIntake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motorIntake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         motorElevator = (DcMotorEx) hardwareMap.dcMotor.get("elevate");
-        motorElevator.setDirection(DcMotorSimple.Direction.REVERSE);
+        motorElevator.setDirection(DcMotorSimple.Direction.FORWARD);
         motorElevator.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         motorElevator.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motorElevator.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -58,6 +63,8 @@ public class PenguinsTeleOp extends OpMode {
 
         targetVelocity = 2275;
 
+        timer = new ElapsedTime();
+
     }
 
     @Override
@@ -70,7 +77,7 @@ public class PenguinsTeleOp extends OpMode {
         );
 
         motorFlywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(19.5, 0.0, 0.0, 13.5));
+                new PIDFCoefficients(30.0, 0.0, 0.0, 15.64));
 
         //maps controls
         if (gamepad1.right_bumper || gamepad2.right_bumper) {
@@ -99,19 +106,19 @@ public class PenguinsTeleOp extends OpMode {
             isFlywheelBackwards = false;
         }
 
-        if (gamepad2.dpadUpWasPressed()) targetVelocity += 50;
-        if (gamepad2.dpadDownWasPressed()) targetVelocity -= 50;
+        if (gamepad2.dpadUpWasPressed()) targetVelocity += 15;
+        if (gamepad2.dpadDownWasPressed()) targetVelocity -= 15;
 
 
 
         // UPDATE
         if (intakePressed) {
-            motorIntake.setPower(-1.0);
-            motorElevator.setPower(-1.0);
-        }
-        else if (isIntakeBackwards) {
             motorIntake.setPower(1.0);
             motorElevator.setPower(1.0);
+        }
+        else if (isIntakeBackwards) {
+            motorIntake.setPower(-1.0);
+            motorElevator.setPower(-1.0);
         }
         else if (!flywheelPressed) {
             motorElevator.setPower(0.0);
@@ -119,20 +126,47 @@ public class PenguinsTeleOp extends OpMode {
         }
 
         if (flywheelPressed) {
+
+            /*
             motorFlywheel.setVelocity(targetVelocity);
-            if (motorFlywheel.getVelocity() >= targetVelocity - 10) {
-                motorIntake.setPower(-1.0);
-                motorElevator.setPower(-1.0);
+            if (motorFlywheel.getVelocity() >= targetVelocity - 100) {
+                motorIntake.setPower(0.7);
+                motorElevator.setPower(0.7);
+            }
+             */
+
+            switch (launcherState) {
+                case 1:
+                    timer.reset();
+                    launcherState = 2;
+                    break;
+                case 2:
+                    motorFlywheel.setPower(-0.8);
+                    motorIntake.setPower(0.5);
+                    motorElevator.setPower(-0.5);
+                    if (timer.seconds() >= 0.1) {
+                        motorIntake.setPower(0);
+                        motorElevator.setPower(0);
+                        launcherState = 3;
+                    }
+                    break;
+                case 3:
+                    motorFlywheel.setVelocity(targetVelocity);
+                    if (motorFlywheel.getVelocity() >= targetVelocity - 100) {
+                        motorIntake.setPower(0.3);
+                        motorElevator.setPower(0.2);
+                    }
+                    break;
             }
         }
         else if (isFlywheelBackwards) {
             motorFlywheel.setPower(-0.8);
-            motorIntake.setPower(-0.5);
-            motorElevator.setPower(0.5);
+            motorIntake.setPower(0.5);
+            motorElevator.setPower(-0.5);
         }
         else {
             motorFlywheel.setPower(0.0);
-
+            launcherState = 1;
         }
 
 
