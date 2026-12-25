@@ -17,7 +17,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 
-@TeleOp(name="TeleOp")
+@TeleOp(name="CompTeleOp")
 public class PenguinsTeleOp extends OpMode {
     Follower follower;
 
@@ -61,7 +61,7 @@ public class PenguinsTeleOp extends OpMode {
         motorFlywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(19.5, 0.0, 0.0, 13.5));
 
-        targetVelocity = 2275;
+        targetVelocity = 1965;
 
         timer = new ElapsedTime();
 
