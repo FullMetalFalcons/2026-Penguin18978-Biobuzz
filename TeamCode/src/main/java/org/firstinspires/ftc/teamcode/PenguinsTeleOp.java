@@ -106,8 +106,8 @@ public class PenguinsTeleOp extends OpMode {
             isFlywheelBackwards = false;
         }
 
-        if (gamepad2.dpadUpWasPressed()) targetVelocity += 15;
-        if (gamepad2.dpadDownWasPressed()) targetVelocity -= 15;
+        if (gamepad.dpadUpWasPressed()) targetVelocity += 15;
+        if (gamepad.dpadDownWasPressed()) targetVelocity -= 15;
 
 
 
